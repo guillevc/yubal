@@ -1,5 +1,4 @@
 [tools]
-just = "latest"
 uv = "0.11.13"
 git-cliff = "latest"
 "github:complexlogic/rsgain" = "3.7"
@@ -8,3 +7,397 @@ git-cliff = "latest"
 [settings]
 idiomatic_version_file_enable_tools = ["bun"]
 python.uv_venv_auto = "source"
+
+[env]
+YUBAL_ROOT = "{{ get_env(name='YUBAL_ROOT', default=config_root) }}"
+_.file = { path = ".env", redact = true }
+
+# .--------------------------------------------------------.
+# : Setup                                                  :
+# '--------------------------------------------------------'
+
+[tasks.install]
+alias = "i"
+description = "Install all dependencies (frozen)"
+depends = ["install:py", "install:web"]
+
+[tasks."install:py"]
+hide = true
+run = "uv sync --frozen --all-packages --all-extras"
+
+[tasks."install:web"]
+hide = true
+dir = "web"
+run = "bun install --frozen-lockfile"
+
+[tasks.sync]
+description = "Sync dependencies (updates lockfile)"
+depends = ["sync:py", "sync:web"]
+
+[tasks."sync:py"]
+hide = true
+run = "uv sync --all-packages --all-extras"
+
+[tasks."sync:web"]
+hide = true
+dir = "web"
+run = "bun install"
+
+[tasks.upgrade]
+description = "Upgrade all dependencies"
+depends = ["upgrade:py", "upgrade:web"]
+
+[tasks."upgrade:py"]
+hide = true
+run = "uv lock --upgrade && uv sync --all-packages"
+
+[tasks."upgrade:web"]
+hide = true
+dir = "web"
+run = "bun update"
+
+[tasks."upgrade:yolo"]
+description = "Upgrade all deps to latest"
+depends = ["upgrade:yolo:py", "upgrade:yolo:web"]
+
+[tasks."upgrade:yolo:py"]
+hide = true
+run = '''
+uv lock --upgrade
+uv sync --all-packages
+echo ""
+echo "📦 Outdated (constraints may be blocking):"
+uv pip list --outdated || true
+'''
+
+[tasks."upgrade:yolo:web"]
+hide = true
+dir = "web"
+run = ["bunx npm-check-updates -u", "bun install"]
+
+# .--------------------------------------------------------.
+# : Development                                            :
+# '--------------------------------------------------------'
+
+[tasks.dev]
+alias = "d"
+description = "Run API + Web dev servers"
+raw = true
+run = '''
+#!/usr/bin/env bash
+trap 'kill 0' EXIT
+mise run dev:api & mise run dev:web & wait
+'''
+
+[tasks."dev:api"]
+hide = true
+env = { YUBAL_LOG_LEVEL = "DEBUG" }
+run = "uv run uvicorn yubal_api.api.app:app --reload"
+
+[tasks."dev:web"]
+hide = true
+dir = "web"
+run = "bun --bun run dev"
+
+# .--------------------------------------------------------.
+# : Build & Production                                     :
+# '--------------------------------------------------------'
+
+[tasks.build]
+alias = "b"
+description = "Build web frontend"
+dir = "web"
+run = "bun --bun run build"
+
+[tasks.prod]
+alias = "p"
+description = "Build and serve production server"
+depends = ["build"]
+raw = true
+env = { YUBAL_HOST = "0.0.0.0" }
+run = "uv run python -m yubal_api"
+
+# .--------------------------------------------------------.
+# : Lint, Format & Typecheck                               :
+# '--------------------------------------------------------'
+
+[tasks.lint]
+alias = "l"
+description = "Lint Python + Web"
+depends = ["lint:py", "lint:web"]
+
+[tasks."lint:py"]
+hide = true
+run = "uv run ruff check packages scripts"
+
+[tasks."lint:web"]
+hide = true
+dir = "web"
+run = "bun --bun run lint"
+
+[tasks."lint:fix"]
+description = "Lint and fix Python + Web"
+depends = ["lint:fix:py", "lint:fix:web"]
+
+[tasks."lint:fix:py"]
+hide = true
+run = "uv run ruff check packages scripts --fix"
+
+[tasks."lint:fix:web"]
+hide = true
+dir = "web"
+run = "bun --bun run lint --fix"
+
+[tasks.format]
+alias = "f"
+description = "Format Python + Web + Root files"
+depends = ["format:py", "format:web", "format:root"]
+
+[tasks."format:py"]
+hide = true
+run = "uv run ruff format packages scripts"
+
+[tasks."format:web"]
+hide = true
+dir = "web"
+run = "bun --bun run format"
+
+[tasks."format:root"]
+hide = true
+run = 'bun --bun web/node_modules/.bin/prettier --write "*.md" "*.yaml" --ignore-unknown'
+
+[tasks."format:check"]
+description = "Check formatting Python + Web + Root files"
+depends = ["format:check:py", "format:check:web", "format:check:root"]
+
+[tasks."format:check:py"]
+hide = true
+run = "uv run ruff format --check packages scripts"
+
+[tasks."format:check:web"]
+hide = true
+dir = "web"
+run = "bun --bun run format:check"
+
+[tasks."format:check:root"]
+hide = true
+run = 'bun --bun web/node_modules/.bin/prettier --check "*.md" "*.yaml" --ignore-unknown'
+
+[tasks.typecheck]
+description = "Typecheck Python + Web"
+depends = ["typecheck:py", "typecheck:web"]
+
+[tasks."typecheck:py"]
+hide = true
+run = "uv run ty check packages scripts"
+
+[tasks."typecheck:web"]
+hide = true
+dir = "web"
+run = "bun --bun run typecheck"
+
+[tasks.dead-code]
+description = "Detect dead code"
+depends = ["dead-code:py", "dead-code:web"]
+
+[tasks."dead-code:py"]
+description = "Detect dead Python code"
+run = "uv run --with vulture vulture packages/yubal/src packages/api/src scripts --min-confidence 60"
+
+[tasks."dead-code:web"]
+description = "Detect dead web code"
+dir = "web"
+run = "bunx --bun knip"
+
+# .--------------------------------------------------------.
+# : Tests                                                  :
+# '--------------------------------------------------------'
+
+[tasks.test]
+alias = "t"
+description = "Run all tests"
+depends = ["test:py", "test:web"]
+
+[tasks."test:py"]
+hide = true
+run = "uv run pytest packages scripts"
+
+[tasks."test:web"]
+hide = true
+dir = "web"
+run = "bun --bun run test"
+
+[tasks."test:e2e"]
+description = "Run Playwright e2e tests"
+depends = ["build"]
+dir = "e2e"
+run = "bun install && bun run install-browsers && bun run test"
+
+[tasks."test:cov"]
+description = "Run all tests with coverage"
+depends = ["test:cov:py", "test:cov:web"]
+
+[tasks."test:cov:py"]
+hide = true
+run = '''
+mkdir -p coverage
+uv run pytest packages scripts --cov --cov-report=lcov:coverage/py.lcov
+'''
+
+[tasks."test:cov:web"]
+hide = true
+dir = "web"
+run = "bun test --coverage --coverage-reporter=lcov"
+
+# .--------------------------------------------------------.
+# : CI                                                     :
+# '--------------------------------------------------------'
+
+[tasks.check]
+alias = "c"
+description = "Run all checks (CI)"
+depends = ["format:check", "lint", "typecheck"]
+usage = 'arg "[test_task]" default="test" help="Test task to run"'
+run = ['mise run "${usage_test_task?}"', { task = "smoke" }]
+
+[tasks.smoke]
+description = "Run smoke tests"
+depends = ["smoke:py", "smoke:web"]
+
+[tasks."smoke:py"]
+hide = true
+run = '''
+uv build --package yubal
+uv build --package yubal-api
+uv run python -c "import yubal_api; print('OK')"
+'''
+
+[tasks."smoke:web"]
+hide = true
+depends = ["build"]
+run = 'test -d web/dist && echo "OK"'
+
+[tasks.clean]
+description = "Delete all caches"
+confirm = { message = "Delete all caches?", default = "no" }
+run = "rm -rf .pytest_cache .ruff_cache packages/*/.pytest_cache web/dist web/node_modules/.vite dist"
+
+# .--------------------------------------------------------.
+# : Utilities                                              :
+# '--------------------------------------------------------'
+
+[tasks.gen-api]
+description = "Generate OpenAPI schema and TypeScript types"
+run = "uv run python scripts/generate_openapi.py"
+
+[tasks.version]
+description = "Bump version across all packages"
+confirm = { message = "Bump version across all packages?", default = "no" }
+usage = 'arg "<version>" help="Version to bump to"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+uv version --frozen --package yubal "${usage_version?}"
+uv version --frozen --package yubal-api "${usage_version?}"
+uv version --frozen "${usage_version?}"
+
+(cd web && npm pkg set "version=${usage_version?}")
+
+mise run sync
+
+git add pyproject.toml packages/*/pyproject.toml uv.lock web/package.json web/bun.lock
+git diff --cached --quiet || git commit -m "chore: bump version to ${usage_version?}"
+git tag "v${usage_version?}"
+'''
+
+[tasks.changelog]
+description = "Preview changelog from a ref to HEAD or another ref"
+usage = '''
+arg "<from>" help="Start ref"
+arg "[to]" default="HEAD" help="End ref"
+'''
+run = 'GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}" git cliff "${usage_from?}..${usage_to?}"'
+
+[tasks."changelog:md"]
+description = "Write full changelog to CHANGELOG.md"
+run = 'GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}" git cliff --output CHANGELOG.md'
+
+# .--------------------------------------------------------.
+# : Docker                                                 :
+# '--------------------------------------------------------'
+
+[tasks."docker:build"]
+description = "Build local Docker image"
+run = "docker build -t yubal:local ."
+
+[tasks."docker:size"]
+description = "Build image, show size, then remove"
+run = '''
+docker build -t yubal:docker-size .
+docker images yubal:docker-size --format '{{ "{{" }}.Size{{ "}}" }}'
+docker rmi yubal:docker-size
+'''
+
+[tasks."docker:lint"]
+description = "Lint Dockerfile"
+run = "docker run --rm -i hadolint/hadolint < Dockerfile"
+
+[tasks.compose]
+description = "Run docker compose up"
+raw = true
+run = "docker compose up --build"
+
+# .--------------------------------------------------------.
+# : Documentation & CLI                                    :
+# '--------------------------------------------------------'
+
+[tasks.docs]
+description = "Generate API documentation"
+run = "uv run --with pdoc pdoc yubal --output-dir docs/pdoc/yubal --docformat google"
+
+[tasks."docs:serve"]
+alias = "doc"
+description = "Serve API documentation locally"
+raw = true
+run = "uv run --with pdoc pdoc yubal --docformat google"
+
+[tasks.cli]
+description = "Run yubal CLI"
+raw = true
+run = "uv run yubal"
+
+# .--------------------------------------------------------.
+# : Database migrations                                    :
+# '--------------------------------------------------------'
+
+[tasks."db:generate"]
+description = "Generate a new migration"
+dir = "packages/api/src/yubal_api"
+usage = 'arg "<message>" help="Migration message"'
+run = 'uv run alembic revision --autogenerate -m "${usage_message?}"'
+
+[tasks."db:migrate"]
+description = "Run pending migrations"
+dir = "packages/api/src/yubal_api"
+run = "uv run alembic upgrade head"
+
+[tasks."db:reset"]
+description = "Reset database (delete and recreate)"
+dir = "packages/api/src/yubal_api"
+confirm = { message = "Delete database and run all migrations?", default = "no" }
+run = '''
+rm -f "${YUBAL_CONFIG:-config}/yubal/yubal.db"
+uv run alembic upgrade head
+'''
+
+[tasks."db:consolidate"]
+description = "Consolidate all migrations into a single initial migration"
+dir = "packages/api/src/yubal_api"
+confirm = { message = "Delete all migrations and regenerate from current schema?", default = "no" }
+run = '''
+rm -f "${YUBAL_CONFIG:-config}/yubal/yubal.db"
+rm -f migrations/versions/*.py
+uv run alembic revision --autogenerate -m "Initial schema"
+uv run alembic upgrade head
+'''

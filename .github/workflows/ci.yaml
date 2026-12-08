@@ -42,8 +42,8 @@ jobs:
           key: bun-${{ runner.os }}-${{ hashFiles('web/bun.lock') }}
           restore-keys: bun-${{ runner.os }}-
 
-      - run: just install
-      - run: just check test-cov
+      - run: mise run install
+      - run: mise run check test:cov
 
       - uses: codecov/codecov-action@v7
         with:

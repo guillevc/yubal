@@ -29,9 +29,9 @@ jobs:
           key: ext-bun-${{ runner.os }}-${{ hashFiles('extension/bun.lock') }}
           restore-keys: ext-bun-${{ runner.os }}-
 
-      - run: just install
+      - run: mise run install
         working-directory: extension
-      - run: just check
+      - run: mise run check
         working-directory: extension
-      - run: just build
+      - run: mise run build
         working-directory: extension

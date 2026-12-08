@@ -28,7 +28,7 @@ For development, run it via:
 
 ```sh
 uv run yubal        # from the repo root
-just cli             # shorthand
+mise run cli         # shorthand
 ```
 
 ## Usage

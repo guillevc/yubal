@@ -1,2 +1,119 @@
 [settings]
 disable_tools = ["deno", "github:complexlogic/rsgain", "uv"]
+
+# .--------------------------------------------------------.
+# : Setup                                                  :
+# '--------------------------------------------------------'
+
+[tasks.install]
+description = "Install dependencies (frozen)"
+run = "bun install --frozen-lockfile"
+
+[tasks.sync]
+description = "Sync dependencies"
+run = "bun install"
+
+[tasks.upgrade]
+description = "Upgrade dependencies"
+run = "bun update"
+
+[tasks."upgrade:yolo"]
+description = "Upgrade all deps to latest"
+run = ["bunx npm-check-updates -u", "bun install"]
+
+# .--------------------------------------------------------.
+# : Development                                            :
+# '--------------------------------------------------------'
+
+[tasks.dev]
+alias = "d"
+description = "Start dev server"
+raw = true
+run = "bun run dev"
+
+[tasks."dev:firefox"]
+description = "Start dev server (Firefox)"
+raw = true
+run = "bun run dev:firefox"
+
+# .--------------------------------------------------------.
+# : Build                                                  :
+# '--------------------------------------------------------'
+
+[tasks.build]
+alias = "b"
+description = "Build extension"
+run = "bun run build"
+
+[tasks."build:firefox"]
+description = "Build extension (Firefox)"
+run = "bun run build:firefox"
+
+[tasks.zip]
+description = "Zip extension for distribution"
+run = "bun run zip"
+
+[tasks."zip:firefox"]
+description = "Zip extension for distribution (Firefox)"
+run = "bun run zip:firefox"
+
+[tasks.clean]
+description = "Remove build artifacts"
+run = "rm -rf .output .wxt stats.html stats-*.json"
+
+# .--------------------------------------------------------.
+# : Lint, Format & Typecheck                               :
+# '--------------------------------------------------------'
+
+[tasks.lint]
+alias = "l"
+description = "Lint"
+run = "bun run lint"
+
+[tasks."lint:fix"]
+description = "Lint and fix"
+run = "bun run lint:fix"
+
+[tasks.format]
+alias = "f"
+description = "Format"
+run = "bun run format"
+
+[tasks."format:check"]
+description = "Check formatting"
+run = "bun run format:check"
+
+[tasks.typecheck]
+alias = "t"
+description = "Typecheck"
+run = "bun run typecheck"
+
+[tasks.check]
+description = "Run all checks"
+depends = ["format:check", "lint", "typecheck"]
+
+# .--------------------------------------------------------.
+# : Utilities                                              :
+# '--------------------------------------------------------'
+
+[tasks.version]
+description = "Bump version, commit, and tag as ext-vVERSION"
+confirm = { message = "Bump extension version, commit, and tag?", default = "no" }
+usage = 'arg "<version>" help="Version to bump to"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+npm pkg set "version=${usage_version?}"
+bun install
+git add package.json bun.lock
+git diff --cached --quiet || git commit -m "chore(extension): bump version to ${usage_version?}"
+git tag "ext-v${usage_version?}"
+'''
+
+[tasks.changelog]
+description = "Preview changelog between two versions"
+usage = '''
+arg "<from>" help="Start version (without ext-v prefix)"
+arg "<to>" help="End version (without ext-v prefix)"
+'''
+run = 'GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}" git cliff --config cliff.toml "ext-v${usage_from?}..ext-v${usage_to?}"'

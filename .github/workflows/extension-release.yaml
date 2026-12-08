@@ -21,11 +21,11 @@ jobs:
         with:
           version: 2026.3.9
           working_directory: extension
-      - run: just install
+      - run: mise run install
         working-directory: extension
-      - run: just zip
+      - run: mise run zip
         working-directory: extension
-      - run: just zip-firefox
+      - run: mise run zip:firefox
         working-directory: extension
       - name: Extract version
         id: version
