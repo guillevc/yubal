@@ -233,22 +233,6 @@ depends = ["build"]
 dir = "e2e"
 run = "bun install && bun run install-browsers && bun run test"
 
-[tasks."test:cov"]
-description = "Run all tests with coverage"
-depends = ["test:cov:py", "test:cov:web"]
-
-[tasks."test:cov:py"]
-hide = true
-run = '''
-mkdir -p coverage
-uv run pytest packages scripts --cov --cov-report=lcov:coverage/py.lcov
-'''
-
-[tasks."test:cov:web"]
-hide = true
-dir = "web"
-run = "bun test --coverage --coverage-reporter=lcov"
-
 # .--------------------------------------------------------.
 # : CI                                                     :
 # '--------------------------------------------------------'

@@ -43,10 +43,4 @@ jobs:
           restore-keys: bun-${{ runner.os }}-
 
       - run: mise run install
-      - run: mise run check test:cov
-
-      - uses: codecov/codecov-action@v7
-        with:
-          files: coverage/py.lcov,web/coverage/lcov.info
-          token: ${{ secrets.CODECOV_TOKEN }}
-          fail_ci_if_error: false
+      - run: mise run check test
