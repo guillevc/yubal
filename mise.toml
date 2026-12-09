@@ -1,9 +1,9 @@
 [tools]
-uv = "0.11.13"
+"aqua:astral-sh/uv" = "0.13.13"
 hk = "2.16.0"
-git-cliff = "latest"
-node = "26.12.1"
-"github:complexlogic/rsgain" = "3.7"
+git-cliff = "2.14.2"
+node = "26.15.0"
+"github:complexlogic/rsgain" = "3.8"
 "npm:@commitlint/cli" = "21.2.4"
 
 [settings]
@@ -182,7 +182,7 @@ run = [
 
 [tasks.smoke]
 description = "Run smoke tests"
-depends = ["smoke:py", "smoke:web"]
+depends = ["smoke:py", "build"]
 
 [tasks."smoke:py"]
 hide = true
@@ -191,11 +191,6 @@ uv build --package yubal
 uv build --package yubal-api
 uv run python -c "import yubal_api; print('OK')"
 '''
-
-[tasks."smoke:web"]
-hide = true
-depends = ["build"]
-run = 'test -d web/dist && echo "OK"'
 
 [tasks.clean]
 description = "Delete all caches"

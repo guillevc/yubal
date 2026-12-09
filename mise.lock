@@ -2,6 +2,23 @@
 
 lockfile_version = 5
 
+[[tools."aqua:astral-sh/uv"]]
+version = "0.13.13"
+backend = "aqua:astral-sh/uv"
+specifiers = ["0.13.13"]
+
+[tools."aqua:astral-sh/uv"."platforms.linux-x64"]
+checksum = "sha256:f5721ccf97321af0b405ca7d615a830a332848e3dfb293bcd93e95c829ab37a9"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832744071"
+provenance = "github-attestations"
+
+[tools."aqua:astral-sh/uv"."platforms.macos-arm64"]
+checksum = "sha256:9e859ab62a9ad9a37ad8f33bb6982fd1529f1d6cd166355b77eb30fec703a5e5"
+url = "https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/astral-sh/uv/releases/assets/832743768"
+provenance = "github-attestations"
+
 [[tools.bun]]
 version = "1.3.13"
 backend = "core:bun"
@@ -33,38 +50,38 @@ url = "https://github.com/oven-sh/bun/releases/download/bun-v1.3.13/bun-darwin-a
 url_api = "https://api.github.com/repos/oven-sh/bun/releases/assets/399836088"
 
 [[tools.git-cliff]]
-version = "2.13.1"
+version = "2.14.2"
 backend = "aqua:orhun/git-cliff"
-specifiers = ["latest"]
+specifiers = ["2.14.2"]
 
 [tools.git-cliff."platforms.linux-x64"]
-checksum = "sha256:9a1263f24e59a2f508c7b3d3283c9dea94a8bf697f96dbc18cc783cac6284546"
+checksum = "sha256:24f397c733add5390fdceee3a2088588ab0d5f944ce00d34cb7029b888cf2db4"
 checksum_source = "mise-versions"
-url = "https://github.com/orhun/git-cliff/releases/download/v2.13.1/git-cliff-2.13.1-x86_64-unknown-linux-gnu.tar.gz"
-url_api = "https://api.github.com/repos/orhun/git-cliff/releases/assets/405850439"
+url = "https://github.com/orhun/git-cliff/releases/download/v2.14.2/git-cliff-2.14.2-x86_64-unknown-linux-gnu.tar.gz"
+url_api = "https://api.github.com/repos/orhun/git-cliff/releases/assets/573483509"
 
 [tools.git-cliff."platforms.macos-arm64"]
-checksum = "sha256:21547ae4a0421164070ab75c2522864ea5565858a011fabc5f583061b20f1226"
+checksum = "sha256:a0be97e237d440d34c5e508ec21d070b2c85cbb8be48a46a56f9a4e8bd247f05"
 checksum_source = "mise-versions"
-url = "https://github.com/orhun/git-cliff/releases/download/v2.13.1/git-cliff-2.13.1-aarch64-apple-darwin.tar.gz"
-url_api = "https://api.github.com/repos/orhun/git-cliff/releases/assets/405849885"
+url = "https://github.com/orhun/git-cliff/releases/download/v2.14.2/git-cliff-2.14.2-aarch64-apple-darwin.tar.gz"
+url_api = "https://api.github.com/repos/orhun/git-cliff/releases/assets/573487203"
 
 [[tools."github:complexlogic/rsgain"]]
-version = "3.7"
+version = "3.8"
 backend = "github:complexlogic/rsgain"
-specifiers = ["3.7"]
+specifiers = ["3.8"]
 
 [tools."github:complexlogic/rsgain"."platforms.linux-x64"]
-checksum = "sha256:28c529f20b822df803ab1bde981ca3256cf58276e5e1d0b8e969faf017842151"
+checksum = "sha256:4939de3b2022a50edc0751343b10a791ea8c1c9ca6505012f21413bf8de365a0"
 checksum_source = "mise-versions"
-url = "https://github.com/complexlogic/rsgain/releases/download/v3.7/rsgain-3.7-Linux.tar.xz"
-url_api = "https://api.github.com/repos/complexlogic/rsgain/releases/assets/375751025"
+url = "https://github.com/complexlogic/rsgain/releases/download/v3.8/rsgain-3.8-Linux.tar.xz"
+url_api = "https://api.github.com/repos/complexlogic/rsgain/releases/assets/541272536"
 
 [tools."github:complexlogic/rsgain"."platforms.macos-arm64"]
-checksum = "sha256:481f192354723c54e9605e3c9a9cf453b7cf87eed35b8e92fed5efdfa3ac4e86"
+checksum = "sha256:cd1191600c9dffca2e95b3fb0fc69ffcff23b5e1f86cbf2601dbd4461df90838"
 checksum_source = "mise-versions"
-url = "https://github.com/complexlogic/rsgain/releases/download/v3.7/rsgain-3.7-macOS-arm64.zip"
-url_api = "https://api.github.com/repos/complexlogic/rsgain/releases/assets/375751380"
+url = "https://github.com/complexlogic/rsgain/releases/download/v3.8/rsgain-3.8-macOS-arm64.zip"
+url_api = "https://api.github.com/repos/complexlogic/rsgain/releases/assets/541272172"
 
 [[tools.hk]]
 version = "2.16.0"
@@ -84,25 +101,20 @@ signer = "sigstore-oidc:https://github.com/jdx/hk/.github/workflows/release.yml"
 repository_ids = { repository = "922514152" }
 
 [[tools.node]]
-version = "26.12.1"
+version = "26.15.0"
 backend = "core:node"
-specifiers = ["26.12.1"]
+specifiers = ["26.15.0"]
 
 [tools.node."platforms.linux-x64"]
-checksum = "sha256:0fd1eb7770598f52a21995edf6ed35fc690400fa437c2386af329519e9143132"
-url = "https://nodejs.org/dist/v26.12.1/node-v26.12.1-linux-x64.tar.gz"
+checksum = "sha256:a531f5c08156828506cb0db029ef0ed4c4411482a2961763bcb1408ff2dbc0c0"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-linux-x64.tar.gz"
 
 [tools.node."platforms.macos-arm64"]
-checksum = "sha256:1901d539912c02afa10d1cc126943a8855a7eedebe830119463470db5e6c59e8"
-url = "https://nodejs.org/dist/v26.12.1/node-v26.12.1-darwin-arm64.tar.gz"
+checksum = "sha256:6de622de10ad1bd66a25d6d5d9cef09aafc9b9985a79e83dfa0d52f0c93be406"
+url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz"
 
 [[tools."npm:@commitlint/cli"]]
 version = "21.2.4"
 aube = { path = ".mise/locks/npm-commitlint-cli/21.2.4", digest = "sha256:cf714500cfb2cf6252dfcf520e2d8e02a65ec073cf4e59fb906d9ce33aa94fa3" }
 backend = "npm:@commitlint/cli"
 specifiers = ["21.2.4"]
-
-[[tools.uv]]
-version = "0.11.13"
-backend = "asdf:uv"
-specifiers = ["0.11.13"]
