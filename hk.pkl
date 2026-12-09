@@ -1,0 +1,81 @@
+amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
+
+local source_files = List(
+  "**/*.js", "**/*.mjs", "**/*.cjs", "**/*.ts", "**/*.mts", "**/*.cts",
+  "**/*.jsx", "**/*.tsx", "**/*.vue", "**/*.svelte", "**/*.astro",
+)
+local format_files = List(
+  "**/*.js", "**/*.mjs", "**/*.cjs", "**/*.ts", "**/*.mts", "**/*.cts",
+  "**/*.jsx", "**/*.tsx", "**/*.mdx", "**/*.vue", "**/*.json",
+  "**/*.jsonc", "**/*.json5", "**/*.yaml", "**/*.yml", "**/*.toml",
+  "**/*.md", "**/*.markdown", "**/*.html", "**/*.htm", "**/*.css",
+  "**/*.scss", "**/*.less", "**/*.graphql", "**/*.gql",
+  "**/*.handlebars", "**/*.hbs",
+)
+local oxlint = new Step {
+  glob = source_files
+  prefix = List("bun", "x", "--no-install")
+  check = new CommandSpec {
+    command = new Command {
+      argv = List(
+        "oxlint", "--deny-warnings", "--no-error-on-unmatched-pattern",
+        "--ignore-path", ".checkignore", "{{files}}",
+      )
+    }
+    effect = "read"
+  }
+  fix = new CommandSpec {
+    command = new Command {
+      argv = List(
+        "oxlint", "--deny-warnings", "--fix", "--no-error-on-unmatched-pattern",
+        "--ignore-path", ".checkignore", "{{files}}",
+      )
+    }
+    effect = "write"
+  }
+}
+local oxfmt = new Step {
+  glob = format_files
+  prefix = List("bun", "x", "--no-install")
+  check = new CommandSpec {
+    command = new Command {
+      argv = List(
+        "oxfmt", "--check", "--no-error-on-unmatched-pattern",
+        "--ignore-path", ".checkignore", "{{files}}",
+      )
+    }
+    effect = "read"
+  }
+  fix = new CommandSpec {
+    command = new Command {
+      argv = List(
+        "oxfmt", "--write", "--no-error-on-unmatched-pattern",
+        "--ignore-path", ".checkignore", "{{files}}",
+      )
+    }
+    effect = "write"
+  }
+}
+
+steps {
+  ["ruff"] = (Builtins.ruff) {
+    glob = List("packages/**/*.py", "scripts/**/*.py")
+    prefix = List("uv", "run", "--")
+  }
+  ["ruff-format"] = (Builtins.ruff_format) {
+    glob = List("packages/**/*.py", "scripts/**/*.py")
+    prefix = List("uv", "run", "--")
+    depends = "ruff"
+  }
+  ["web-oxlint"] = (oxlint) { dir = "web" }
+  ["web-oxfmt"] = (oxfmt) {
+    dir = "web"
+    depends = "web-oxlint"
+  }
+  ["extension-oxlint"] = (oxlint) { dir = "extension" }
+  ["extension-oxfmt"] = (oxfmt) {
+    dir = "extension"
+    depends = "extension-oxlint"
+  }
+}

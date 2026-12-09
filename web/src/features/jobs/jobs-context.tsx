@@ -1,4 +1,4 @@
-/* eslint-disable react-refresh/only-export-components */
+/* oxlint-disable react/only-export-components */
 import { createContext, useContext, type ReactNode } from "react";
 import { useJobsState, type UseJobsResult } from "./use-jobs";
 

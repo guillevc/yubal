@@ -1,5 +1,6 @@
 [tools]
 uv = "0.11.13"
+hk = "2.16.0"
 git-cliff = "latest"
 "github:complexlogic/rsgain" = "3.7"
 "npm:chrome-devtools-mcp" = "latest"
@@ -10,6 +11,7 @@ python.uv_venv_auto = "source"
 
 [env]
 YUBAL_ROOT = "{{ get_env(name='YUBAL_ROOT', default=config_root) }}"
+HK_MISE = "1"
 _.file = { path = ".env", redact = true }
 
 # .--------------------------------------------------------.
@@ -19,7 +21,11 @@ _.file = { path = ".env", redact = true }
 [tasks.install]
 alias = "i"
 description = "Install all dependencies (frozen)"
-depends = ["install:py", "install:web"]
+depends = ["install:py", "install:web", "install:extension"]
+
+[tasks."hooks:install"]
+description = "Install hk git hooks"
+run = "hk install --mise"
 
 [tasks."install:py"]
 hide = true
@@ -28,6 +34,11 @@ run = "uv sync --frozen --all-packages --all-extras"
 [tasks."install:web"]
 hide = true
 dir = "web"
+run = "bun install --frozen-lockfile"
+
+[tasks."install:extension"]
+hide = true
+dir = "extension"
 run = "bun install --frozen-lockfile"
 
 [tasks.sync]
@@ -124,64 +135,20 @@ run = "uv run python -m yubal_api"
 [tasks.lint]
 alias = "l"
 description = "Lint Python + Web"
-depends = ["lint:py", "lint:web"]
-
-[tasks."lint:py"]
-hide = true
-run = "uv run ruff check packages scripts"
-
-[tasks."lint:web"]
-hide = true
-dir = "web"
-run = "bun --bun run lint"
+run = "hk check --all --step ruff --step web-oxlint"
 
 [tasks."lint:fix"]
 description = "Lint and fix Python + Web"
-depends = ["lint:fix:py", "lint:fix:web"]
-
-[tasks."lint:fix:py"]
-hide = true
-run = "uv run ruff check packages scripts --fix"
-
-[tasks."lint:fix:web"]
-hide = true
-dir = "web"
-run = "bun --bun run lint --fix"
+run = "hk fix --all --step ruff --step web-oxlint"
 
 [tasks.format]
 alias = "f"
-description = "Format Python + Web + Root files"
-depends = ["format:py", "format:web", "format:root"]
-
-[tasks."format:py"]
-hide = true
-run = "uv run ruff format packages scripts"
-
-[tasks."format:web"]
-hide = true
-dir = "web"
-run = "bun --bun run format"
-
-[tasks."format:root"]
-hide = true
-run = 'bun --bun web/node_modules/.bin/prettier --write "*.md" "*.yaml" --ignore-unknown'
+description = "Format Python + Web"
+run = "hk fix --all --step ruff-format --step web-oxfmt"
 
 [tasks."format:check"]
-description = "Check formatting Python + Web + Root files"
-depends = ["format:check:py", "format:check:web", "format:check:root"]
-
-[tasks."format:check:py"]
-hide = true
-run = "uv run ruff format --check packages scripts"
-
-[tasks."format:check:web"]
-hide = true
-dir = "web"
-run = "bun --bun run format:check"
-
-[tasks."format:check:root"]
-hide = true
-run = 'bun --bun web/node_modules/.bin/prettier --check "*.md" "*.yaml" --ignore-unknown'
+description = "Check formatting Python + Web"
+run = "hk check --all --step ruff-format --step web-oxfmt"
 
 [tasks.typecheck]
 description = "Typecheck Python + Web"
@@ -240,9 +207,9 @@ run = "bun install && bun run install-browsers && bun run test"
 [tasks.check]
 alias = "c"
 description = "Run all checks (CI)"
-depends = ["format:check", "lint", "typecheck"]
+depends = ["typecheck"]
 usage = 'arg "[test_task]" default="test" help="Test task to run"'
-run = ['mise run "${usage_test_task?}"', { task = "smoke" }]
+run = ["hk check --all", 'mise run "${usage_test_task?}"', { task = "smoke" }]
 
 [tasks.smoke]
 description = "Run smoke tests"

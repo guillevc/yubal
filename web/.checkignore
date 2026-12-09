@@ -1,0 +1,4 @@
+dist/
+node_modules/
+bun.lock
+src/api/schema.d.ts

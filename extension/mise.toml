@@ -1,3 +1,6 @@
+[tools]
+hk = "2.16.0"
+
 [settings]
 disable_tools = ["deno", "github:complexlogic/rsgain", "uv"]
 
@@ -68,20 +71,20 @@ run = "rm -rf .output .wxt stats.html stats-*.json"
 [tasks.lint]
 alias = "l"
 description = "Lint"
-run = "bun run lint"
+run = "hk check --all --step extension-oxlint"
 
 [tasks."lint:fix"]
 description = "Lint and fix"
-run = "bun run lint:fix"
+run = "hk fix --all --step extension-oxlint"
 
 [tasks.format]
 alias = "f"
 description = "Format"
-run = "bun run format"
+run = "hk fix --all --step extension-oxfmt"
 
 [tasks."format:check"]
 description = "Check formatting"
-run = "bun run format:check"
+run = "hk check --all --step extension-oxfmt"
 
 [tasks.typecheck]
 alias = "t"

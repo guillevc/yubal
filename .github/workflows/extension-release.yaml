@@ -19,7 +19,7 @@ jobs:
           fetch-depth: 0
       - uses: jdx/mise-action@v4.2.4
         with:
-          version: 2026.3.9
+          version: 2026.4.12
           working_directory: extension
       - run: mise run install
         working-directory: extension
