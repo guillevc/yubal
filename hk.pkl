@@ -1,20 +1,8 @@
 amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
 import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
 
-local source_files = List(
-  "**/*.js", "**/*.mjs", "**/*.cjs", "**/*.ts", "**/*.mts", "**/*.cts",
-  "**/*.jsx", "**/*.tsx", "**/*.vue", "**/*.svelte", "**/*.astro",
-)
-local format_files = List(
-  "**/*.js", "**/*.mjs", "**/*.cjs", "**/*.ts", "**/*.mts", "**/*.cts",
-  "**/*.jsx", "**/*.tsx", "**/*.mdx", "**/*.vue", "**/*.json",
-  "**/*.jsonc", "**/*.json5", "**/*.yaml", "**/*.yml", "**/*.toml",
-  "**/*.md", "**/*.markdown", "**/*.html", "**/*.htm", "**/*.css",
-  "**/*.scss", "**/*.less", "**/*.graphql", "**/*.gql",
-  "**/*.handlebars", "**/*.hbs",
-)
 local oxlint = new Step {
-  glob = source_files
+  glob = Builtins.ox_lint.glob
   prefix = List("bun", "x", "--no-install")
   check = new CommandSpec {
     command = new Command {
@@ -36,7 +24,7 @@ local oxlint = new Step {
   }
 }
 local oxfmt = new Step {
-  glob = format_files
+  glob = Builtins.oxfmt.glob
   prefix = List("bun", "x", "--no-install")
   check = new CommandSpec {
     command = new Command {
@@ -60,11 +48,12 @@ local oxfmt = new Step {
 
 steps {
   ["ruff"] = (Builtins.ruff) {
-    glob = List("packages/**/*.py", "scripts/**/*.py")
+    glob = Builtins.ruff.glob
+    tests = new {}
     prefix = List("uv", "run", "--")
   }
   ["ruff-format"] = (Builtins.ruff_format) {
-    glob = List("packages/**/*.py", "scripts/**/*.py")
+    glob = Builtins.ruff_format.glob
     prefix = List("uv", "run", "--")
     depends = "ruff"
   }
