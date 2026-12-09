@@ -79,3 +79,18 @@ steps {
     depends = "extension-oxlint"
   }
 }
+
+hooks {
+  ["commit-msg"] {
+    steps {
+      ["commitlint"] {
+        check = new CommandSpec {
+          command = new Command {
+            argv = List("commitlint", "--color", "--edit", "{{commit_msg_file}}")
+          }
+          effect = "read"
+        }
+      }
+    }
+  }
+}

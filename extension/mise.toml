@@ -2,6 +2,7 @@
 hk = "2.16.0"
 
 [settings]
+lockfile = true
 disable_tools = ["deno", "github:complexlogic/rsgain", "uv"]
 
 # .--------------------------------------------------------.
@@ -16,20 +17,11 @@ run = "bun install --frozen-lockfile"
 description = "Sync dependencies"
 run = "bun install"
 
-[tasks.upgrade]
-description = "Upgrade dependencies"
-run = "bun update"
-
-[tasks."upgrade:yolo"]
-description = "Upgrade all deps to latest"
-run = ["bunx npm-check-updates -u", "bun install"]
-
 # .--------------------------------------------------------.
 # : Development                                            :
 # '--------------------------------------------------------'
 
 [tasks.dev]
-alias = "d"
 description = "Start dev server"
 raw = true
 run = "bun run dev"
@@ -44,7 +36,6 @@ run = "bun run dev:firefox"
 # '--------------------------------------------------------'
 
 [tasks.build]
-alias = "b"
 description = "Build extension"
 run = "bun run build"
 
@@ -69,7 +60,6 @@ run = "rm -rf .output .wxt stats.html stats-*.json"
 # '--------------------------------------------------------'
 
 [tasks.lint]
-alias = "l"
 description = "Lint"
 run = "hk check --all --step extension-oxlint"
 
@@ -78,7 +68,6 @@ description = "Lint and fix"
 run = "hk fix --all --step extension-oxlint"
 
 [tasks.format]
-alias = "f"
 description = "Format"
 run = "hk fix --all --step extension-oxfmt"
 
@@ -87,13 +76,13 @@ description = "Check formatting"
 run = "hk check --all --step extension-oxfmt"
 
 [tasks.typecheck]
-alias = "t"
 description = "Typecheck"
 run = "bun run typecheck"
 
 [tasks.check]
 description = "Run all checks"
 depends = ["format:check", "lint", "typecheck"]
+run = "hk validate"
 
 # .--------------------------------------------------------.
 # : Utilities                                              :

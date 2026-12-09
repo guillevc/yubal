@@ -20,7 +20,7 @@ jobs:
 
       - uses: jdx/mise-action@v4.2.4
         with:
-          version: 2026.4.12
+          version: 2026.12.5
           working_directory: extension
 
       - uses: actions/cache@v6

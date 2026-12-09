@@ -26,7 +26,7 @@ jobs:
         env:
           MISE_ENV: ci
         with:
-          version: 2026.4.12
+          version: 2026.12.5
 
       - uses: actions/cache@v6
         with:

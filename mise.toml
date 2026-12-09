@@ -2,10 +2,13 @@
 uv = "0.11.13"
 hk = "2.16.0"
 git-cliff = "latest"
+node = "26.12.1"
 "github:complexlogic/rsgain" = "3.7"
-"npm:chrome-devtools-mcp" = "latest"
+"npm:@commitlint/cli" = "21.2.4"
 
 [settings]
+lockfile = true
+lockfile_platforms = ["linux-x64", "macos-arm64"]
 idiomatic_version_file_enable_tools = ["bun"]
 python.uv_venv_auto = "source"
 
@@ -19,7 +22,6 @@ _.file = { path = ".env", redact = true }
 # '--------------------------------------------------------'
 
 [tasks.install]
-alias = "i"
 description = "Install all dependencies (frozen)"
 depends = ["install:py", "install:web", "install:extension"]
 
@@ -54,44 +56,11 @@ hide = true
 dir = "web"
 run = "bun install"
 
-[tasks.upgrade]
-description = "Upgrade all dependencies"
-depends = ["upgrade:py", "upgrade:web"]
-
-[tasks."upgrade:py"]
-hide = true
-run = "uv lock --upgrade && uv sync --all-packages"
-
-[tasks."upgrade:web"]
-hide = true
-dir = "web"
-run = "bun update"
-
-[tasks."upgrade:yolo"]
-description = "Upgrade all deps to latest"
-depends = ["upgrade:yolo:py", "upgrade:yolo:web"]
-
-[tasks."upgrade:yolo:py"]
-hide = true
-run = '''
-uv lock --upgrade
-uv sync --all-packages
-echo ""
-echo "📦 Outdated (constraints may be blocking):"
-uv pip list --outdated || true
-'''
-
-[tasks."upgrade:yolo:web"]
-hide = true
-dir = "web"
-run = ["bunx npm-check-updates -u", "bun install"]
-
 # .--------------------------------------------------------.
 # : Development                                            :
 # '--------------------------------------------------------'
 
 [tasks.dev]
-alias = "d"
 description = "Run API + Web dev servers"
 raw = true
 run = '''
@@ -115,13 +84,11 @@ run = "bun --bun run dev"
 # '--------------------------------------------------------'
 
 [tasks.build]
-alias = "b"
 description = "Build web frontend"
 dir = "web"
 run = "bun --bun run build"
 
 [tasks.prod]
-alias = "p"
 description = "Build and serve production server"
 depends = ["build"]
 raw = true
@@ -133,7 +100,6 @@ run = "uv run python -m yubal_api"
 # '--------------------------------------------------------'
 
 [tasks.lint]
-alias = "l"
 description = "Lint Python + Web"
 run = "hk check --all --step ruff --step web-oxlint"
 
@@ -142,7 +108,6 @@ description = "Lint and fix Python + Web"
 run = "hk fix --all --step ruff --step web-oxlint"
 
 [tasks.format]
-alias = "f"
 description = "Format Python + Web"
 run = "hk fix --all --step ruff-format --step web-oxfmt"
 
@@ -181,7 +146,6 @@ run = "bunx --bun knip"
 # '--------------------------------------------------------'
 
 [tasks.test]
-alias = "t"
 description = "Run all tests"
 depends = ["test:py", "test:web"]
 
@@ -205,11 +169,16 @@ run = "bun install && bun run install-browsers && bun run test"
 # '--------------------------------------------------------'
 
 [tasks.check]
-alias = "c"
 description = "Run all checks (CI)"
 depends = ["typecheck"]
 usage = 'arg "[test_task]" default="test" help="Test task to run"'
-run = ["hk check --all", 'mise run "${usage_test_task?}"', { task = "smoke" }]
+run = [
+  "hk validate",
+  "hk test --quiet",
+  "hk check --all",
+  'mise run "${usage_test_task?}"',
+  { task = "smoke" },
+]
 
 [tasks.smoke]
 description = "Run smoke tests"
@@ -308,7 +277,6 @@ description = "Generate API documentation"
 run = "uv run --with pdoc pdoc yubal --output-dir docs/pdoc/yubal --docformat google"
 
 [tasks."docs:serve"]
-alias = "doc"
 description = "Serve API documentation locally"
 raw = true
 run = "uv run --with pdoc pdoc yubal --docformat google"
