@@ -17,12 +17,5 @@ __pycache__/
 /e2e/test-results/
 /e2e/playwright-report/
 
-/AGENTS.md
-/CLAUDE.md
-/.mcp.json
-/skills-lock.json
-/.agents/
-/.claude/
-/.codegraph/
 # heroui-agents-md
 .heroui-docs/
