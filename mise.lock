@@ -118,3 +118,20 @@ version = "21.2.4"
 aube = { path = ".mise/locks/npm-commitlint-cli/21.2.4", digest = "sha256:cf714500cfb2cf6252dfcf520e2d8e02a65ec073cf4e59fb906d9ce33aa94fa3" }
 backend = "npm:@commitlint/cli"
 specifiers = ["21.2.4"]
+
+[[tools.pitchfork]]
+version = "2.33.1"
+backend = "packslip:github.com/jdx/pitchfork"
+specifiers = ["2.33.1"]
+
+[tools.pitchfork."platforms.linux-x64"]
+checksum = "sha256:8140bd9699b4b07fb5ba96a9d24b2e9091e2045c666420cd71329e804a3f3651"
+url = "https://github.com/jdx/pitchfork/releases/download/v2.33.1/pitchfork-x86_64-unknown-linux-gnu.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/release.yml"
+repository_ids = { repository = "899500793" }
+
+[tools.pitchfork."platforms.macos-arm64"]
+checksum = "sha256:a546f3a75e5df638c7a68327775c1d5dc58a7101f7e296188b30dbdfde5e5033"
+url = "https://github.com/jdx/pitchfork/releases/download/v2.33.1/pitchfork-aarch64-apple-darwin.tar.gz"
+signer = "sigstore-oidc:https://github.com/jdx/pitchfork/.github/workflows/release.yml"
+repository_ids = { repository = "899500793" }

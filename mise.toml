@@ -5,6 +5,7 @@ git-cliff = "2.14.2"
 node = "26.15.0"
 "github:complexlogic/rsgain" = "3.8"
 "npm:@commitlint/cli" = "21.2.4"
+pitchfork = "2.33.1"
 
 [settings]
 lockfile = true
@@ -61,23 +62,46 @@ run = "bun install"
 # '--------------------------------------------------------'
 
 [tasks.dev]
-description = "Run API + Web dev servers"
+description = "Start the API and web app with Pitchfork"
 raw = true
-run = '''
-#!/usr/bin/env bash
-trap 'kill 0' EXIT
-mise run dev:api & mise run dev:web & wait
-'''
+run = "pitchfork start --local"
+
+[tasks."dev:stop"]
+description = "Stop this checkout's Pitchfork services"
+raw = true
+run = "pitchfork stop --local"
+
+[tasks."dev:restart"]
+description = "Restart the API and web app"
+raw = true
+run = "pitchfork restart api web"
+
+[tasks."dev:list"]
+description = "List Pitchfork services across projects"
+raw = true
+run = "pitchfork list"
+
+[tasks."dev:logs"]
+description = "Follow API and web logs"
+raw = true
+run = "pitchfork logs api web -n 50 --tail --no-timestamp --no-pager"
+
+[tasks."dev:tui"]
+description = "Open Pitchfork's service dashboard"
+raw = true
+run = "pitchfork tui"
 
 [tasks."dev:api"]
 hide = true
 env = { YUBAL_LOG_LEVEL = "DEBUG" }
-run = "uv run uvicorn yubal_api.api.app:app --reload"
+usage = 'flag "--port <port>" default="8000" help="Override the API port"'
+run = 'uv run uvicorn yubal_api.api.app:app --reload --port "${usage_port?}"'
 
 [tasks."dev:web"]
 hide = true
 dir = "web"
-run = "bun --bun run dev"
+usage = 'flag "--port <port>" default="5173" help="Override the web port"'
+run = 'bun --bun run dev --host 127.0.0.1 --port "${usage_port?}"'
 
 # .--------------------------------------------------------.
 # : Build & Production                                     :
