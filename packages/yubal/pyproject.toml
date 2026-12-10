@@ -29,5 +29,5 @@ cli = ["typer>=0.21.1", "rich>=13.0.0"]
 yubal = "yubal.cli:app"
 
 [build-system]
-requires = ["uv_build>=0.9.23,<0.12.0"]
+requires = ["uv_build>=0.13.13,<0.14"]
 build-backend = "uv_build"
