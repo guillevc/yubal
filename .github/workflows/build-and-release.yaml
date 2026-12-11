@@ -12,7 +12,6 @@ on:
       - "LICENSE"
       - ".gitignore"
       - ".git/**"
-      - ".editorconfig"
       - "web/.oxfmtrc.json"
       - "extension/.oxfmtrc.json"
       - "web/.oxlintrc.json"
