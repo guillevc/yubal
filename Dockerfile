@@ -1,5 +1,5 @@
 # Build frontend
-FROM oven/bun:1-alpine AS web-builder
+FROM oven/bun:1.4.5-alpine AS web-builder
 
 ARG VERSION=dev
 ARG COMMIT_SHA=dev
@@ -16,7 +16,8 @@ RUN VITE_VERSION=$VERSION \
     bun run build
 
 # Install Python dependencies
-FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim AS python-builder
+FROM python:3.12.16-slim-trixie AS python-builder
+COPY --from=ghcr.io/astral-sh/uv:0.13.13 /uv /uvx /bin/
 
 # hadolint ignore=DL3008
 RUN apt-get update && apt-get install -y --no-install-recommends git \
@@ -28,10 +29,10 @@ COPY packages/ ./packages/
 RUN uv sync --package yubal-api --no-dev --frozen --no-cache --no-editable
 
 # Final runtime image
-FROM python:3.12-slim-trixie
+FROM python:3.12.16-slim-trixie
 
 ARG TARGETARCH
-ARG RSGAIN_VERSION=3.6
+ARG RSGAIN_VERSION=3.8
 
 WORKDIR /app
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
@@ -54,8 +55,19 @@ RUN set -eux \
        --wildcards '*/ffmpeg' '*/ffprobe' \
     && rm /tmp/ffmpeg.tar.xz \
     #
-    # --- rsgain (amd64 only) ---
-    && apt install -y rsgain \
+    # --- rsgain (AMD64 release, ARM64 Debian package) ---
+    && if [ "$TARGETARCH" = "amd64" ]; then \
+         curl -fsSL --retry 3 --retry-delay 5 -o /tmp/rsgain.tar.xz \
+           "https://github.com/complexlogic/rsgain/releases/download/v${RSGAIN_VERSION}/rsgain-${RSGAIN_VERSION}-Linux.tar.xz" \
+         && tar -xJf /tmp/rsgain.tar.xz -C /tmp \
+         && install -m 0755 "/tmp/rsgain-${RSGAIN_VERSION}-Linux/rsgain" /usr/local/bin/rsgain \
+         && install -d /usr/local/share/rsgain/presets \
+         && install -m 0644 "/tmp/rsgain-${RSGAIN_VERSION}-Linux/presets/"*.ini /usr/local/share/rsgain/presets/ \
+         && rsgain --version \
+         && rm -rf "/tmp/rsgain-${RSGAIN_VERSION}-Linux" /tmp/rsgain.tar.xz; \
+       elif [ "$TARGETARCH" = "arm64" ]; then \
+         apt-get install -y --no-install-recommends rsgain; \
+       fi \
     #
     # --- gosu (for entrypoint privilege drop) ---
     && gosu nobody true \

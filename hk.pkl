@@ -1,0 +1,85 @@
+amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
+
+local oxlint = new Step {
+  glob = Builtins.ox_lint.glob
+  prefix = List("bun", "x", "--no-install")
+  check = new CommandSpec {
+    command = new Command {
+      argv = List(
+        "oxlint", "--deny-warnings", "--no-error-on-unmatched-pattern",
+        "--ignore-path", ".checkignore", "{{files}}",
+      )
+    }
+    effect = "read"
+  }
+  fix = new CommandSpec {
+    command = new Command {
+      argv = List(
+        "oxlint", "--deny-warnings", "--fix", "--no-error-on-unmatched-pattern",
+        "--ignore-path", ".checkignore", "{{files}}",
+      )
+    }
+    effect = "write"
+  }
+}
+local oxfmt = new Step {
+  glob = Builtins.oxfmt.glob
+  prefix = List("bun", "x", "--no-install")
+  check = new CommandSpec {
+    command = new Command {
+      argv = List(
+        "oxfmt", "--check", "--no-error-on-unmatched-pattern",
+        "--ignore-path", ".checkignore", "{{files}}",
+      )
+    }
+    effect = "read"
+  }
+  fix = new CommandSpec {
+    command = new Command {
+      argv = List(
+        "oxfmt", "--write", "--no-error-on-unmatched-pattern",
+        "--ignore-path", ".checkignore", "{{files}}",
+      )
+    }
+    effect = "write"
+  }
+}
+
+steps {
+  ["ruff"] = (Builtins.ruff) {
+    glob = Builtins.ruff.glob
+    tests = new {}
+    prefix = List("uv", "run", "--")
+  }
+  ["ruff-format"] = (Builtins.ruff_format) {
+    glob = Builtins.ruff_format.glob
+    prefix = List("uv", "run", "--")
+    depends = "ruff"
+  }
+  ["web-oxlint"] = (oxlint) { dir = "web" }
+  ["web-oxfmt"] = (oxfmt) {
+    dir = "web"
+    depends = "web-oxlint"
+  }
+  ["extension-oxlint"] = (oxlint) { dir = "extension" }
+  ["extension-oxfmt"] = (oxfmt) {
+    dir = "extension"
+    depends = "extension-oxlint"
+  }
+}
+
+hooks {
+  ["commit-msg"] {
+    steps {
+      ["commitlint"] {
+        check = new CommandSpec {
+          command = new Command {
+            argv = List("commitlint", "--color", "--edit", "{{commit_msg_file}}")
+          }
+          effect = "read"
+        }
+      }
+    }
+  }
+}

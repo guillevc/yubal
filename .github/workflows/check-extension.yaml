@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+---
+name: Check Extension
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [master, next]
+    paths: ["extension/**"]
+  pull_request:
+    branches: [master, next]
+    paths: ["extension/**"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v4.3.0
+        with:
+          version: 2026.12.5
+          working_directory: extension
+
+      - uses: actions/cache@v6
+        with:
+          path: extension/node_modules
+          key: ext-bun-${{ runner.os }}-${{ hashFiles('extension/bun.lock') }}
+          restore-keys: ext-bun-${{ runner.os }}-
+
+      - run: mise run install
+        working-directory: extension
+      - run: mise run check
+        working-directory: extension
+      - run: mise run build
+        working-directory: extension

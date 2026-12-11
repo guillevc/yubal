@@ -1,10 +1,343 @@
+monorepo_root = true
+
+[monorepo]
+config_roots = ["extension"]
+lockfile = true
+
 [tools]
-just = "latest"
-uv = "0.11.13"
-git-cliff = "latest"
-"github:complexlogic/rsgain" = "3.7"
-"npm:chrome-devtools-mcp" = "latest"
+"aqua:astral-sh/uv" = "0.13.13"
+bun = "1.4.5"
+hk = "2.16.0"
+git-cliff = "2.14.2"
+node = "26.15.0"
+"github:complexlogic/rsgain" = "3.8"
+"npm:@commitlint/cli" = "21.2.4"
+pitchfork = "2.33.1"
 
 [settings]
-idiomatic_version_file_enable_tools = ["bun"]
-python.uv_venv_auto = "source"
+lockfile = true
+lockfile_platforms = ["linux-x64", "macos-arm64"]
+idiomatic_version_file_enable_tools = ["python"]
+python.uv_venv_auto = "create|source"
+
+[env]
+YUBAL_ROOT = "{{ get_env(name='YUBAL_ROOT', default=config_root) }}"
+HK_MISE = "1"
+_.file = { path = ".env", redact = true }
+
+# .--------------------------------------------------------.
+# : Setup                                                  :
+# '--------------------------------------------------------'
+
+[tasks.install]
+description = "Install API and web dependencies (frozen)"
+depends = ["install:api", "install:web"]
+
+[tasks."install:hooks"]
+description = "Install hk git hooks"
+run = "hk install --mise"
+
+[tasks."install:api"]
+hide = true
+run = "uv sync --frozen --all-packages --all-extras"
+
+[tasks."install:web"]
+hide = true
+dir = "web"
+run = "bun install --frozen-lockfile"
+
+[tasks.sync]
+description = "Sync dependencies (updates lockfile)"
+depends = ["sync:api", "sync:web"]
+
+[tasks."sync:api"]
+hide = true
+run = "uv sync --all-packages --all-extras"
+
+[tasks."sync:web"]
+hide = true
+dir = "web"
+run = "bun install"
+
+# .--------------------------------------------------------.
+# : Development                                            :
+# '--------------------------------------------------------'
+
+[tasks.dev]
+description = "Start the API and web app with Pitchfork"
+raw = true
+run = "pitchfork start --local"
+
+[tasks."dev:stop"]
+description = "Stop this checkout's Pitchfork services"
+raw = true
+run = "pitchfork stop --local"
+
+[tasks."dev:restart"]
+description = "Restart the API and web app"
+raw = true
+run = "pitchfork restart api web"
+
+[tasks."dev:list"]
+description = "List Pitchfork services across projects"
+raw = true
+run = "pitchfork list"
+
+[tasks."dev:logs"]
+description = "Follow API and web logs"
+raw = true
+run = "pitchfork logs api web -n 50 --tail --no-timestamp --no-pager"
+
+[tasks."dev:tui"]
+description = "Open Pitchfork's service dashboard"
+raw = true
+run = "pitchfork tui"
+
+[tasks."dev:api"]
+hide = true
+env = { YUBAL_LOG_LEVEL = "DEBUG" }
+usage = 'flag "--port <port>" default="8000" help="Override the API port"'
+run = 'uv run uvicorn yubal_api.api.app:app --reload --port "${usage_port?}"'
+
+[tasks."dev:web"]
+hide = true
+dir = "web"
+usage = 'flag "--port <port>" default="5173" help="Override the web port"'
+run = 'bun --bun run dev --host 127.0.0.1 --port "${usage_port?}"'
+
+# .--------------------------------------------------------.
+# : Build & Production                                     :
+# '--------------------------------------------------------'
+
+[tasks.build]
+description = "Build web frontend"
+dir = "web"
+run = "bun --bun run build"
+
+[tasks.prod]
+description = "Build and serve production server"
+depends = ["build"]
+raw = true
+env = { YUBAL_HOST = "0.0.0.0" }
+run = "uv run python -m yubal_api"
+
+# .--------------------------------------------------------.
+# : Lint, Format & Typecheck                               :
+# '--------------------------------------------------------'
+
+[tasks.lint]
+description = "Lint Python + Web"
+run = "hk check --all --step ruff --step web-oxlint"
+
+[tasks."lint:fix"]
+description = "Lint and fix Python + Web"
+run = "hk fix --all --step ruff --step web-oxlint"
+
+[tasks.format]
+description = "Format Python + Web"
+run = "hk fix --all --step ruff-format --step web-oxfmt"
+
+[tasks."format:check"]
+description = "Check formatting Python + Web"
+run = "hk check --all --step ruff-format --step web-oxfmt"
+
+[tasks.typecheck]
+description = "Typecheck Python + Web"
+depends = ["typecheck:api", "typecheck:web"]
+
+[tasks."typecheck:api"]
+hide = true
+run = "uv run ty check packages scripts"
+
+[tasks."typecheck:web"]
+hide = true
+dir = "web"
+run = "bun --bun run typecheck"
+
+[tasks.dead-code]
+description = "Detect dead code"
+depends = ["dead-code:api", "dead-code:web"]
+
+[tasks."dead-code:api"]
+description = "Detect dead Python code"
+run = "uv run --with vulture vulture packages/yubal/src packages/api/src scripts --min-confidence 60"
+
+[tasks."dead-code:web"]
+description = "Detect dead web code"
+dir = "web"
+run = "bunx --bun knip"
+
+# .--------------------------------------------------------.
+# : Tests                                                  :
+# '--------------------------------------------------------'
+
+[tasks.test]
+description = "Run all tests"
+depends = ["test:api", "test:web"]
+
+[tasks."test:api"]
+hide = true
+run = "uv run pytest packages scripts"
+
+[tasks."test:web"]
+hide = true
+dir = "web"
+run = "bun --bun run test"
+
+[tasks."test:e2e"]
+description = "Run Playwright e2e tests"
+depends = ["build"]
+dir = "e2e"
+run = "bun install && bun run install-browsers && bun run test"
+
+# .--------------------------------------------------------.
+# : CI                                                     :
+# '--------------------------------------------------------'
+
+[tasks.check]
+description = "Run API and web checks (CI)"
+depends = ["typecheck"]
+usage = 'arg "[test_task]" default="test" help="Test task to run"'
+run = [
+  "hk validate",
+  "hk test --quiet",
+  "hk check --all --step ruff --step ruff-format --step web-oxlint --step web-oxfmt",
+  'mise run "${usage_test_task?}"',
+  { task = "smoke" },
+]
+
+[tasks.smoke]
+description = "Run smoke tests"
+depends = ["smoke:api", "build"]
+
+[tasks."smoke:api"]
+hide = true
+run = '''
+uv build --package yubal
+uv build --package yubal-api
+uv run python -c "import yubal_api; print('OK')"
+'''
+
+[tasks.clean]
+description = "Delete all caches"
+confirm = { message = "Delete all caches?", default = "no" }
+run = "rm -rf .pytest_cache .ruff_cache packages/*/.pytest_cache web/dist web/node_modules/.vite dist"
+
+# .--------------------------------------------------------.
+# : Utilities                                              :
+# '--------------------------------------------------------'
+
+[tasks.gen-api]
+description = "Generate OpenAPI schema and TypeScript types"
+run = "uv run python scripts/generate_openapi.py"
+
+[tasks.version]
+description = "Bump version across all packages"
+confirm = { message = "Bump version across all packages?", default = "no" }
+usage = 'arg "<version>" help="Version to bump to"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+uv version --frozen --package yubal "${usage_version?}"
+uv version --frozen --package yubal-api "${usage_version?}"
+uv version --frozen "${usage_version?}"
+
+(cd web && npm pkg set "version=${usage_version?}")
+
+mise run sync
+
+git add pyproject.toml packages/*/pyproject.toml uv.lock web/package.json web/bun.lock
+git diff --cached --quiet || git commit -m "chore: bump version to ${usage_version?}"
+git tag "v${usage_version?}"
+'''
+
+[tasks.changelog]
+description = "Preview changelog from a ref to HEAD or another ref"
+usage = '''
+arg "<from>" help="Start ref"
+arg "[to]" default="HEAD" help="End ref"
+'''
+run = 'GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}" git cliff "${usage_from?}..${usage_to?}"'
+
+[tasks."changelog:md"]
+description = "Write full changelog to CHANGELOG.md"
+run = 'GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null || true)}" git cliff --output CHANGELOG.md'
+
+# .--------------------------------------------------------.
+# : Docker                                                 :
+# '--------------------------------------------------------'
+
+[tasks."docker:build"]
+description = "Build local Docker image"
+run = "docker build -t yubal:local ."
+
+[tasks."docker:size"]
+description = "Build image, show size, then remove"
+run = '''
+docker build -t yubal:docker-size .
+docker images yubal:docker-size --format '{{ "{{" }}.Size{{ "}}" }}'
+docker rmi yubal:docker-size
+'''
+
+[tasks."docker:lint"]
+description = "Lint Dockerfile"
+run = "docker run --rm -i hadolint/hadolint < Dockerfile"
+
+[tasks.compose]
+description = "Run docker compose up"
+raw = true
+run = "docker compose up --build"
+
+# .--------------------------------------------------------.
+# : Documentation & CLI                                    :
+# '--------------------------------------------------------'
+
+[tasks.docs]
+description = "Generate API documentation"
+run = "uv run --with pdoc pdoc yubal --output-dir docs/pdoc/yubal --docformat google"
+
+[tasks."docs:serve"]
+description = "Serve API documentation locally"
+raw = true
+run = "uv run --with pdoc pdoc yubal --docformat google"
+
+[tasks.cli]
+description = "Run yubal CLI"
+raw = true
+run = "uv run yubal"
+
+# .--------------------------------------------------------.
+# : Database migrations                                    :
+# '--------------------------------------------------------'
+
+[tasks."db:generate"]
+description = "Generate a new migration"
+dir = "packages/api/src/yubal_api"
+usage = 'arg "<message>" help="Migration message"'
+run = 'uv run alembic revision --autogenerate -m "${usage_message?}"'
+
+[tasks."db:migrate"]
+description = "Run pending migrations"
+dir = "packages/api/src/yubal_api"
+run = "uv run alembic upgrade head"
+
+[tasks."db:reset"]
+description = "Reset database (delete and recreate)"
+dir = "packages/api/src/yubal_api"
+confirm = { message = "Delete database and run all migrations?", default = "no" }
+run = '''
+rm -f "${YUBAL_CONFIG:-config}/yubal/yubal.db"
+uv run alembic upgrade head
+'''
+
+[tasks."db:consolidate"]
+description = "Consolidate all migrations into a single initial migration"
+dir = "packages/api/src/yubal_api"
+confirm = { message = "Delete all migrations and regenerate from current schema?", default = "no" }
+run = '''
+rm -f "${YUBAL_CONFIG:-config}/yubal/yubal.db"
+rm -f migrations/versions/*.py
+uv run alembic revision --autogenerate -m "Initial schema"
+uv run alembic upgrade head
+'''

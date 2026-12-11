@@ -1,0 +1,9 @@
+defaultIgnores: false
+rules:
+  type-empty: [2, never]
+  type-enum: [2, always, [feat, fix, perf, refactor, docs, test, build, ci, style, chore]]
+  subject-empty: [2, never]
+  subject-exclamation-mark: [2, never]
+  scope-empty: [2, always]
+  body-empty: [2, always]
+  footer-empty: [2, always]

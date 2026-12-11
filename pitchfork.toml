@@ -1,0 +1,20 @@
+#:schema https://pitchfork.jdx.dev/schema.json
+
+[settings.general]
+mise = true
+
+[daemons.api]
+pty = true
+run = 'mise run --raw dev:api --port "$PORT"'
+port = { expect = [8000], bump = true }
+ready_cmd = "curl -fsS http://127.0.0.1:$PORT/api/health"
+proxy = false
+
+[daemons.web]
+pty = true
+depends = ["api"]
+env = { YUBAL_API_PORT = "{{ daemons.api.port }}" }
+run = 'mise run --raw dev:web --port "$PORT"'
+port = { expect = [5173], bump = true }
+ready_cmd = "curl -fsS http://127.0.0.1:$PORT/"
+proxy = true

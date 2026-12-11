@@ -1,0 +1,46 @@
+# yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
+---
+name: Check
+permissions:
+  contents: read
+
+on:
+  push:
+    branches: [master, next]
+    paths-ignore: ["extension/**"]
+  pull_request:
+    branches: [master, next]
+    paths-ignore: ["extension/**"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: jdx/mise-action@v4.3.0
+        env:
+          MISE_ENV: ci
+        with:
+          version: 2026.12.5
+
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cache/uv
+            .venv
+          key: uv-${{ runner.os }}-${{ hashFiles('uv.lock') }}
+          restore-keys: uv-${{ runner.os }}-
+
+      - uses: actions/cache@v6
+        with:
+          path: web/node_modules
+          key: bun-${{ runner.os }}-${{ hashFiles('web/bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
+
+      - run: mise run install
+      - run: mise run check test

@@ -1,8 +1,8 @@
 {
   "name": "yubal",
-  "description": "Queue YouTube content to your yubal instance",
-  "private": true,
   "version": "0.1.0",
+  "private": true,
+  "description": "Queue YouTube content to your yubal instance",
   "type": "module",
   "scripts": {
     "dev": "wxt",
@@ -12,28 +12,23 @@
     "zip": "wxt zip",
     "zip:firefox": "wxt zip -b firefox",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
+    "lint": "oxlint --deny-warnings .",
+    "lint:fix": "oxlint --fix .",
+    "format": "oxfmt --write .",
+    "format:check": "oxfmt --check .",
     "postinstall": "wxt prepare"
-  },
-  "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@tailwindcss/vite": "^4.2.1",
-    "@wxt-dev/auto-icons": "^1.1.1",
-    "eslint": "^10.0.2",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.4.0",
-    "lucide-static": "^0.577.0",
-    "prettier": "^3.8.1",
-    "prettier-plugin-tailwindcss": "^0.7.2",
-    "tailwindcss": "^4.2.1",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.56.1",
-    "wxt": "^0.20.18"
   },
   "dependencies": {
     "vanjs-core": "^1.6.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.2.1",
+    "@wxt-dev/auto-icons": "^1.1.1",
+    "lucide-static": "^0.577.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "tailwindcss": "^4.2.1",
+    "typescript": "^5.9.3",
+    "wxt": "^0.20.18"
   }
 }
