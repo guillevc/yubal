@@ -1,9 +1,5 @@
-[tools]
-hk = "2.16.0"
-
 [settings]
-lockfile = true
-disable_tools = ["deno", "github:complexlogic/rsgain", "uv"]
+enable_tools = ["bun", "hk", "node"]
 
 # .--------------------------------------------------------.
 # : Setup                                                  :

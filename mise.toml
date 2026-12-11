@@ -1,3 +1,9 @@
+monorepo_root = true
+
+[monorepo]
+config_roots = ["extension"]
+lockfile = true
+
 [tools]
 "aqua:astral-sh/uv" = "0.13.13"
 bun = "1.4.5"
@@ -24,14 +30,14 @@ _.file = { path = ".env", redact = true }
 # '--------------------------------------------------------'
 
 [tasks.install]
-description = "Install all dependencies (frozen)"
-depends = ["install:py", "install:web", "install:extension"]
+description = "Install API and web dependencies (frozen)"
+depends = ["install:api", "install:web"]
 
-[tasks."hooks:install"]
+[tasks."install:hooks"]
 description = "Install hk git hooks"
 run = "hk install --mise"
 
-[tasks."install:py"]
+[tasks."install:api"]
 hide = true
 run = "uv sync --frozen --all-packages --all-extras"
 
@@ -40,16 +46,11 @@ hide = true
 dir = "web"
 run = "bun install --frozen-lockfile"
 
-[tasks."install:extension"]
-hide = true
-dir = "extension"
-run = "bun install --frozen-lockfile"
-
 [tasks.sync]
 description = "Sync dependencies (updates lockfile)"
-depends = ["sync:py", "sync:web"]
+depends = ["sync:api", "sync:web"]
 
-[tasks."sync:py"]
+[tasks."sync:api"]
 hide = true
 run = "uv sync --all-packages --all-extras"
 
@@ -142,9 +143,9 @@ run = "hk check --all --step ruff-format --step web-oxfmt"
 
 [tasks.typecheck]
 description = "Typecheck Python + Web"
-depends = ["typecheck:py", "typecheck:web"]
+depends = ["typecheck:api", "typecheck:web"]
 
-[tasks."typecheck:py"]
+[tasks."typecheck:api"]
 hide = true
 run = "uv run ty check packages scripts"
 
@@ -155,9 +156,9 @@ run = "bun --bun run typecheck"
 
 [tasks.dead-code]
 description = "Detect dead code"
-depends = ["dead-code:py", "dead-code:web"]
+depends = ["dead-code:api", "dead-code:web"]
 
-[tasks."dead-code:py"]
+[tasks."dead-code:api"]
 description = "Detect dead Python code"
 run = "uv run --with vulture vulture packages/yubal/src packages/api/src scripts --min-confidence 60"
 
@@ -172,9 +173,9 @@ run = "bunx --bun knip"
 
 [tasks.test]
 description = "Run all tests"
-depends = ["test:py", "test:web"]
+depends = ["test:api", "test:web"]
 
-[tasks."test:py"]
+[tasks."test:api"]
 hide = true
 run = "uv run pytest packages scripts"
 
@@ -194,22 +195,22 @@ run = "bun install && bun run install-browsers && bun run test"
 # '--------------------------------------------------------'
 
 [tasks.check]
-description = "Run all checks (CI)"
+description = "Run API and web checks (CI)"
 depends = ["typecheck"]
 usage = 'arg "[test_task]" default="test" help="Test task to run"'
 run = [
   "hk validate",
   "hk test --quiet",
-  "hk check --all",
+  "hk check --all --step ruff --step ruff-format --step web-oxlint --step web-oxfmt",
   'mise run "${usage_test_task?}"',
   { task = "smoke" },
 ]
 
 [tasks.smoke]
 description = "Run smoke tests"
-depends = ["smoke:py", "build"]
+depends = ["smoke:api", "build"]
 
-[tasks."smoke:py"]
+[tasks."smoke:api"]
 hide = true
 run = '''
 uv build --package yubal
