@@ -249,7 +249,7 @@ mise run sync
 
 git add pyproject.toml packages/*/pyproject.toml uv.lock web/package.json web/bun.lock
 git diff --cached --quiet || git commit -m "chore: bump version to ${usage_version?}"
-git tag "v${usage_version?}"
+git tag --message "Release v${usage_version?}" "v${usage_version?}"
 '''
 
 [tasks.changelog]
