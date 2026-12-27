@@ -45,6 +45,19 @@ class TestParseNetscapeCookies:
 
         assert result == {"SID": "value1"}
 
+    def test_parses_http_only_cookies(self, tmp_path: Path) -> None:
+        """Should parse cookies with the #HttpOnly_ prefix."""
+        cookies_file = tmp_path / "cookies.txt"
+        cookies_file.write_text(
+            "# Netscape HTTP Cookie File\n"
+            "#HttpOnly_.youtube.com\tTRUE\t/\tTRUE\t1735689600\tHSID\tvalue1\n"
+            ".youtube.com\tTRUE\t/\tTRUE\t1735689600\tSID\tvalue2\n"
+        )
+
+        result = parse_netscape_cookies(cookies_file)
+
+        assert result == {"HSID": "value1", "SID": "value2"}
+
     def test_skips_empty_lines(self, tmp_path: Path) -> None:
         """Should skip empty lines."""
         cookies_file = tmp_path / "cookies.txt"
