@@ -45,6 +45,21 @@ class TestParseNetscapeCookies:
 
         assert result == {"SID": "value1"}
 
+    def test_skips_cookies_of_other_sites(self, tmp_path: Path) -> None:
+        """Should keep the YouTube value when another site has the same cookie."""
+        cookies_file = tmp_path / "cookies.txt"
+        cookies_file.write_text(
+            ".google.com\tTRUE\t/\tTRUE\t1735689600\tSID\tgoogle1\n"
+            ".youtube.com\tTRUE\t/\tTRUE\t1735689600\tSID\tyoutube\n"
+            "music.youtube.com\tFALSE\t/\tTRUE\t1735689600\tHSID\tmusic\n"
+            ".google.com\tTRUE\t/\tTRUE\t1735689600\tSID\tgoogle2\n"
+            ".notyoutube.com\tTRUE\t/\tTRUE\t1735689600\tSID\tother\n"
+        )
+
+        result = parse_netscape_cookies(cookies_file)
+
+        assert result == {"SID": "youtube", "HSID": "music"}
+
     def test_skips_empty_lines(self, tmp_path: Path) -> None:
         """Should skip empty lines."""
         cookies_file = tmp_path / "cookies.txt"
