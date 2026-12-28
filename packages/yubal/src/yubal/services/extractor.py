@@ -1035,7 +1035,9 @@ class MetadataExtractorService:
             omv_id = None
             atv_id = None
 
-        artists = [a.name for a in track.artists if a.name.strip()] or ["Unknown Artist"]
+        artists = [a.name for a in track.artists if a.name.strip()] or [
+            "Unknown Artist"
+        ]
         return TrackMetadata(
             source_video_id=track.video_id,
             omv_video_id=omv_id,
