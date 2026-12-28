@@ -51,13 +51,19 @@ REQUIRED_AUTH_COOKIES = frozenset(
     }
 )
 
+# Only cookies of this domain and its subdomains are sent to YouTube Music.
+COOKIE_DOMAIN = "youtube.com"
+
 # Minimum number of essential cookies expected from a valid browser export.
 # If fewer than this are found, the cookies may be from a non-authenticated session.
 MIN_EXPECTED_COOKIES = 5
 
 
 def parse_netscape_cookies(cookies_path: Path) -> dict[str, str]:
-    """Parse Netscape format cookies.txt into a dict.
+    """Parse the YouTube cookies of a Netscape format cookies.txt into a dict.
+
+    An export of the whole browser has cookies of other sites with the same
+    names, such as the SID of google.com, so these are skipped.
 
     Args:
         cookies_path: Path to cookies.txt file.
@@ -82,6 +88,9 @@ def parse_netscape_cookies(cookies_path: Path) -> dict[str, str]:
         # Netscape format: domain, flag, path, secure, expiry, name, value
         parts = line.split("\t")
         if len(parts) >= 7:
+            domain = parts[0].lower().lstrip(".")
+            if domain != COOKIE_DOMAIN and not domain.endswith(f".{COOKIE_DOMAIN}"):
+                continue
             name = parts[5]
             value = parts[6]
             cookies[name] = value
