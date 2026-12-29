@@ -81,11 +81,11 @@ class Playlist(YTMusicModel):
 class AlbumTrack(YTMusicModel):
     """Track in an album."""
 
-    video_id: str = Field(alias="videoId")
+    video_id: str | None = Field(default=None, alias="videoId")
     title: str
     artists: list[Artist] = Field(default_factory=list)
-    track_number: int = Field(alias="trackNumber")
-    duration_seconds: int
+    track_number: int | None = Field(default=None, alias="trackNumber")
+    duration_seconds: int | None = None
 
 
 class Album(YTMusicModel):

@@ -519,7 +519,7 @@ class MetadataExtractorService:
 
         for playlist_track in tracks:
             album_track = self._match_playlist_track_to_album(album, playlist_track)
-            if album_track:
+            if album_track and album_track.video_id:
                 matched_album_tracks.add(album_track.video_id)
 
         matched_count = len(matched_album_tracks)
