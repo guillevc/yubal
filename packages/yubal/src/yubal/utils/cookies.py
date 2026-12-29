@@ -51,6 +51,9 @@ REQUIRED_AUTH_COOKIES = frozenset(
     }
 )
 
+# Prefix of the domain of an HttpOnly cookie in the Netscape format.
+HTTP_ONLY_PREFIX = "#HttpOnly_"
+
 # Minimum number of essential cookies expected from a valid browser export.
 # If fewer than this are found, the cookies may be from a non-authenticated session.
 MIN_EXPECTED_COOKIES = 5
@@ -74,7 +77,8 @@ def parse_netscape_cookies(cookies_path: Path) -> dict[str, str]:
         return cookies
 
     for line in content.splitlines():
-        line = line.strip()
+        # HttpOnly cookies are exported with this prefix, they are not comments
+        line = line.strip().removeprefix(HTTP_ONLY_PREFIX)
         # Skip comments and empty lines
         if not line or line.startswith("#"):
             continue
