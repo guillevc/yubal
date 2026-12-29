@@ -1,5 +1,5 @@
 # Build frontend
-FROM oven/bun:1.4.5-alpine AS web-builder
+FROM oven/bun:1.5.0-alpine AS web-builder
 
 ARG VERSION=dev
 ARG COMMIT_SHA=dev
