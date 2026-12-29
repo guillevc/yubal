@@ -1762,6 +1762,21 @@ class TestUGCDownload:
         assert metadata is None
         assert skip_reason is SkipReason.UGC
 
+    def test_missing_artists_do_not_interrupt_playlist(self) -> None:
+        playlist = self._make_ugc_playlist()
+        track = playlist.tracks[0]
+        playlist.tracks.insert(
+            0, track.model_copy(update={"artists": [], "video_id": "noartists"})
+        )
+        mock = MockYTMusicClient(playlist=playlist, album=None, search_results=[])
+        service = MetadataExtractorService(mock, download_ugc=True)
+
+        tracks = extract_all(service, "https://music.youtube.com/playlist?list=PLtest")
+
+        assert [item.video_id for item in tracks] == ["noartists", "ugc123"]
+        assert tracks[0].artists == ["Unknown Artist"]
+        assert tracks[0].album_artists == ["Unknown Artist"]
+
     def test_ugc_extracted_when_download_ugc_enabled(self) -> None:
         """Should extract UGC tracks as unofficial when download_ugc is True."""
         playlist = self._make_ugc_playlist()
